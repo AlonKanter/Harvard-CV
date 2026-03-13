@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Harvard CV Studio
 
-## Getting Started
+AI-native Next.js 16 application that converts dense candidate briefs into Harvard-style, single-page CVs. Built with React Compiler, Tailwind CSS v4, shadcn/ui (Base UI edition), Vercel AI SDK, OpenAI GPT-4.1 mini, Sonner toasts, and modern export tooling.
 
-First, run the development server:
+## Highlights
+
+- **Harvard-compliant template** – fixed 8.5×11 layout, uppercase headings, serif body, 0.5" margins, leadership-first ordering, and quantified bullet heuristics.
+- **AI generation with structure guarantees** – API route uses `generateObject` + Zod schema to keep every section on-brand; deterministic formatter runs when `OPENAI_API_KEY` is absent.
+- **Modern DX** – Next.js App Router, React Compiler, Tailwind v4, shadcn/ui components, React Query mutation orchestration, and Sonner for UX feedback.
+- **One-click export** – `react-to-print`-powered PDF button that respects the page grid, so candidates can download/send immediately.
+
+## Tech Stack
+
+| Layer | Choices |
+| --- | --- |
+| Framework | Next.js 16 (App Router, React Server Components, React Compiler) |
+| Styling | Tailwind CSS v4, shadcn/ui, tw-animate, custom Harvard typography |
+| AI | Vercel AI SDK (`ai`), `@ai-sdk/openai`, GPT-4.1 mini (editable), deterministic fallback |
+| State / UX | React Hook Form, @tanstack/react-query, Sonner toasts, Lucide icons |
+| Export | `react-to-print` single-page PDF |
+
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# visit http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run quality gates:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint    # React Compiler-aware ESLint
+npm run build   # Next.js production build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment Variables
 
-## Learn More
+| Name | Required | Description |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | optional (recommended) | Enables live GPT-4.1 mini generations. Without it, the API returns a deterministic formatter so the UI still works. |
 
-To learn more about Next.js, take a look at the following resources:
+Create a `.env.local` file in the project root:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+OPENAI_API_KEY=sk-...
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
+```
+src/
+  app/
+    api/generate-cv/route.ts    # AI/Zod guarded resume generation
+    page.tsx                    # Layout that hosts the workbench
+  components/
+    cv/                         # Harvard template + guidelines modules
+    workbench/                  # Form + preview UI
+    providers/                  # React Query + Tooltip + Sonner providers
+  hooks/use-cv-generator.ts     # React Query mutation
+  lib/                          # Prompt, schema, sample inputs
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deployment
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deploy anywhere that supports Next.js 16 edge/server runtimes (e.g., Vercel, Netlify). Ensure `OPENAI_API_KEY` is set in the hosting provider. Static assets (landing + preview) prerender; `/api/generate-cv` remains dynamic.
+
+## Roadmap Ideas
+
+1. Add optional sections (Publications, Case Competitions) with schema toggles.
+2. Support multi-language Harvard templates (EN/FR) with l10n aware prompts.
+3. Persist candidate briefs via durable storage (Vercel KV, Drizzle, or Supabase).
